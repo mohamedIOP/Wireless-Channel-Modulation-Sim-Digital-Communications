@@ -31,3 +31,11 @@ codegen/
 
 # Cloud based storage dotfile
 .MATLABDriveTag
+
+# Execution .mat files 
+T.A Submitted/bpsk_results.mat
+T.A Submitted/ofdm_bpsk_results.mat
+T.A Submitted/ofdm_qam16_results.mat
+T.A Submitted/part1_awgn_results.mat
+T.A Submitted/qam16_results.mat
+T.A Submitted/qpsk_results.mat

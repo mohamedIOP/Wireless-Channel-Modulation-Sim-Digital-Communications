@@ -2,27 +2,29 @@
 %  CAIRO UNIVERSITY — FACULTY OF ENGINEERING
 %  Electronics & Communications Engineering Department
 %  3rd Year — Digital Communications (Fall 2026/2027)
-%  Complete Consolidated MATLAB Source Code — Parts 1, 2, 3, and 4
-%  Total Files Included: 44 (.m scripts and modular functions)
+%  Complete Executable MATLAB Script — Parts 1, 2, 3, and 4
 %
-%  NOTE: This file consolidates all standalone scripts and helper functions
-%  from Parts 1–4 with clear section separators for reference and review.
-%  To execute Parts 2 and 3 in MATLAB, save each 'function ... end' block
-%  in its respective .m file/folder (Main_Blocks/, BPSK/, QPSK/, QAM16/).
+%  STRUCTURE:
+%    - All executable script sections (Parts 1, 2, 3, 4) appear first.
+%    - All local helper functions (for Parts 2 & 3) appear at the END
+%      of the file, as required by MATLAB.
+%    - Duplicate helper functions shared between Part 2 & Part 3
+%      (bpsk_encoder, bpsk_decision, qam16_mapper, qam16_decision)
+%      are defined once at the bottom.
+%
+%  USAGE: Run the entire file, or click inside any '%%' section and press
+%         Ctrl+Enter ('Run Section') to execute a specific task.
 %% ========================================================================
-
+clear; clc; close all;
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%  PART 1: SINGLE-CARRIER DIGITAL MODULATION OVER AWGN
-%   Baseband BPSK, QPSK, 8-PSK, 16-QAM, Non-Gray QPSK (Fig. 3), and Coherent BFSK (BER & PSD)
-%   Files in Part 1: 8
+%   Baseband BPSK, QPSK, 8-PSK, 16-QAM, Non-Gray QPSK (Fig. 3), and BFSK
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-%% ------------------------------------------------------------------------
-%% [Part 1 - File 1/8] Part1_SingleCarrier_AWGN/Matlab Codes/BPSK.m
-%% ------------------------------------------------------------------------
+%% --- [Part 1 - Script 1/8] Part1_SingleCarrier_AWGN/Matlab Codes/BPSK.m ---
 N = 1e6;
 % Number of Bits
 bits = randi([0 1], 1, N);
@@ -45,6 +47,7 @@ end
 % theory
 BER_theory = qfunc(sqrt(2*10.^(EbN0_dB/10))); 
 
+figure;
 semilogy(EbN0_dB, BER, 'o-', EbN0_dB, BER_theory, '--');
 grid on;
 xlabel('Eb/N0 (dB)'); ylabel('BER');
@@ -56,9 +59,7 @@ EbN0_bpsk = EbN0_dB;
 BER_bpsk  = BER;
 th_bpsk   = qfunc(sqrt(2*10.^(EbN0_dB/10)));
 
-%% ------------------------------------------------------------------------
-%% [Part 1 - File 2/8] Part1_SingleCarrier_AWGN/Matlab Codes/QPSK.m
-%% ------------------------------------------------------------------------
+%% --- [Part 1 - Script 2/8] Part1_SingleCarrier_AWGN/Matlab Codes/QPSK.m ---
 N = 2e6;                                  % total bits (even number)
 bits = randi([0 1], 1, N);
 b0 = bits(1:2:end);                       % even-position bits -> I
@@ -82,15 +83,14 @@ for k = 1:length(EbN0_dB)
 end
 
 BER_theory = qfunc(sqrt(2*10.^(EbN0_dB/10))); % Theory
+figure;
 semilogy(EbN0_dB, BER, 'o-', EbN0_dB, BER_theory, '--'); grid on;
 xlabel('Eb/N0 (dB)'); ylabel('BER'); legend('Simulated','Theory');
 title('QPSK over AWGN');
 
 EbN0_qpsk = EbN0_dB; BER_qpsk = BER; th_qpsk = qfunc(sqrt(2*10.^(EbN0_dB/10)));
 
-%% ------------------------------------------------------------------------
-%% [Part 1 - File 3/8] Part1_SingleCarrier_AWGN/Matlab Codes/M_8PSK.m
-%% ------------------------------------------------------------------------
+%% --- [Part 1 - Script 3/8] Part1_SingleCarrier_AWGN/Matlab Codes/M_8PSK.m ---
 N = 3e6;                                   % multiple of 3
 bits = randi([0 1], 1, N);
 B = reshape(bits, 3, []).';                % each row = one symbol's 3 bits
@@ -118,15 +118,14 @@ for k = 1:length(EbN0_dB)
 end
 
 BER_theory = (2/3) * qfunc(sqrt(6*10.^(EbN0_dB/10)) * sin(pi/8));
+figure;
 semilogy(EbN0_dB, BER, 'o-', EbN0_dB, BER_theory, '--'); grid on;
 xlabel('Eb/N0 (dB)'); ylabel('BER'); legend('Simulated','Theory');
 title('8PSK over AWGN');
 
 EbN0_8psk = EbN0_dB; BER_8psk = BER; th_8psk = (2/3)*qfunc(sqrt(6*10.^(EbN0_dB/10))*sin(pi/8));
 
-%% ------------------------------------------------------------------------
-%% [Part 1 - File 4/8] Part1_SingleCarrier_AWGN/Matlab Codes/M_16QAM.m
-%% ------------------------------------------------------------------------
+%% --- [Part 1 - Script 4/8] Part1_SingleCarrier_AWGN/Matlab Codes/M_16QAM.m ---
 N = 4e6;                                    % multiple of 4
 bits = randi([0 1], 1, N);
 B = reshape(bits, 4, []);                   % each column = one symbol
@@ -152,15 +151,14 @@ for k = 1:length(EbN0_dB)
 end
 
 BER_theory = (3/4) * qfunc(sqrt(0.8 * 10.^(EbN0_dB/10)));
+figure;
 semilogy(EbN0_dB, BER, 'o-', EbN0_dB, BER_theory, '--'); grid on;
 xlabel('Eb/N0 (dB)'); ylabel('BER'); legend('Simulated','Theory');
 title('16QAM over AWGN');
 
 EbN0_16qam = EbN0_dB; BER_16qam = BER; th_16qam = (3/4)*qfunc(sqrt(0.8*10.^(EbN0_dB/10)));
 
-%% ------------------------------------------------------------------------
-%% [Part 1 - File 5/8] Part1_SingleCarrier_AWGN/Matlab Codes/AWGN_Modulations.m
-%% ------------------------------------------------------------------------
+%% --- [Part 1 - Script 5/8] Part1_SingleCarrier_AWGN/Matlab Codes/AWGN_Modulations.m ---
 figure;
 semilogy(EbN0_bpsk,  BER_bpsk,  'bo-', ...
          EbN0_qpsk,  BER_qpsk,  'gs-', ...
@@ -175,10 +173,9 @@ xlabel('Eb/N0 (dB)'); ylabel('BER');
 legend('BPSK sim','QPSK sim','8PSK sim','16QAM sim', ...
        'BPSK theory','QPSK theory','8PSK theory','16QAM theory');
 title('BER vs Eb/N0 over AWGN');
+save('part1_awgn_results.mat', 'EbN0_bpsk', 'BER_bpsk', 'EbN0_16qam', 'BER_16qam');
 
-%% ------------------------------------------------------------------------
-%% [Part 1 - File 6/8] Part1_SingleCarrier_AWGN/Matlab Codes/QPSK_Bad_Coding.m
-%% ------------------------------------------------------------------------
+%% --- [Part 1 - Script 6/8] Part1_SingleCarrier_AWGN/Matlab Codes/QPSK_Bad_Coding.m ---
 N = 2e6;                                   % even number of bits
 bits = randi([0 1], 1, N);
 b0 = bits(1:2:end);
@@ -226,9 +223,7 @@ legend('QPSK Fig.2 (Gray) sim','QPSK Fig.3 sim', ...
        'Fig.2 theory','Fig.3 theory');
 title('QPSK: Gray labeling vs Figure 3 labeling');
 
-%% ------------------------------------------------------------------------
-%% [Part 1 - File 7/8] Part1_SingleCarrier_AWGN/Matlab Codes/BFSK.m
-%% ------------------------------------------------------------------------
+%% --- [Part 1 - Script 7/8] Part1_SingleCarrier_AWGN/Matlab Codes/BFSK.m ---
 N = 2e6;
 bits = randi([0 1], 1, N);
 Eb = 1;
@@ -248,13 +243,12 @@ for k = 1:length(EbN0_dB)
 end
 
 th = qfunc(sqrt(10.^(EbN0_dB/10)));   % coherent BFSK: Q(sqrt(Eb/N0))
+figure;
 semilogy(EbN0_dB, BER, 'o-', EbN0_dB, th, '--'); grid on; ylim([1e-6 1]);
 xlabel('Eb/N0 (dB)'); ylabel('BER'); legend('Simulated','Theory');
 title('BFSK over AWGN');
 
-%% ------------------------------------------------------------------------
-%% [Part 1 - File 8/8] Part1_SingleCarrier_AWGN/Matlab Codes/BFSK_PSD.m
-%% ------------------------------------------------------------------------
+%% --- [Part 1 - Script 8/8] Part1_SingleCarrier_AWGN/Matlab Codes/BFSK_PSD.m ---
 Tb  = 1;  Eb = 1;
 sps = 16;                          % samples per bit
 Ts  = Tb/sps;                      % sample period
@@ -280,158 +274,19 @@ xlim([-4 4]);
 xlabel('Frequency \times T_b'); ylabel('PSD (dB/Hz)');
 title('PSD of baseband BFSK');
 
-
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%  PART 2: SINGLE-CARRIER TRANSMISSION OVER RAYLEIGH FLAT FADING
-%   Passband Time-Domain Waveform Simulation, Channel Inversion, BER & Constellations (BPSK, QPSK, 16-QAM)
-%   Files in Part 2: 18
+%   Passband Waveform Simulation, Channel Inversion, BER & Constellations
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-%% ------------------------------------------------------------------------
-%% [Part 2 - File 1/18] Part2_Rayleigh_Fading/Matlab codes/Main_Blocks/sim_params.m
-%% ------------------------------------------------------------------------
-function P = sim_params()
-% Common simulation parameters (time-domain, passband simulation of Fig. 1).
-%   T   : symbol duration (T = Tb for BPSK). Time is normalised, T = 1 s.
-%   fc  : carrier frequency, chosen so that there is an INTEGER number of
-%         carrier cycles inside one symbol (makes the correlator exact).
-%   Ns  : number of time samples per symbol (oversampling).
-%   phi_I(t) =  sqrt(2/T)*cos(2*pi*fc*t)   <- the carrier phi(t) of Fig. 1
-%   phi_Q(t) = -sqrt(2/T)*sin(2*pi*fc*t)   <- 90-degree carrier (QPSK / 16-QAM only)
-    P.T     = 1;
-    P.fc    = 2/P.T;                         % 2 carrier cycles per symbol
-    P.Ns    = 16;                            % samples per symbol (must be even)
-    P.dt    = P.T/P.Ns;                      % sampling interval
-    P.fs    = 1/P.dt;                        % sampling frequency
-    P.t     = (0:P.Ns-1).' * P.dt;           % time axis of ONE symbol interval [0,T)
-    P.cos   = cos(2*pi*P.fc*P.t);            % cos(2*pi*fc*t)
-    P.sin   = sin(2*pi*P.fc*P.t);            % sin(2*pi*fc*t)
-    P.phi_I =  sqrt(2/P.T) * P.cos;          % phi(t) of Fig. 1
-    P.phi_Q = -sqrt(2/P.T) * P.sin;          % quadrature carrier
-end
-
-%% ------------------------------------------------------------------------
-%% [Part 2 - File 2/18] Part2_Rayleigh_Fading/Matlab codes/Main_Blocks/carrier_modulator.m
-%% ------------------------------------------------------------------------
-function s = carrier_modulator(x, P)
-% FIGURE BLOCK: multiplier "x" with phi(t) at the TRANSMITTER.
-% Every symbol x_k multiplies the carrier during its symbol interval:
-%   s(t) = real(x_k)*phi_I(t) + imag(x_k)*phi_Q(t)
-% For BPSK x_k is real, so s(t) = x_k*phi(t) exactly as in Fig. 1.
-% Output: Ns x N matrix, column k = samples of the k-th symbol interval.
-    s = P.phi_I * real(x) + P.phi_Q * imag(x);
-end
-
-%% ------------------------------------------------------------------------
-%% [Part 2 - File 3/18] Part2_Rayleigh_Fading/Matlab codes/Main_Blocks/analytic_signal.m
-%% ------------------------------------------------------------------------
-function A = analytic_signal(S)
-% Analytic signal (signal + j*Hilbert transform) of every column of S.
-% Used to apply a COMPLEX gain h = hr + j*hi to a real passband signal
-% (in the channel block h(t) and in the Channel Inversion block).
-% Each column is one symbol interval, containing an integer number of carrier
-% cycles, so the result is exact for the carrier.
-    Ns = size(S,1);
-    F  = fft(S, [], 1);
-    H  = zeros(Ns,1);
-    H(1) = 1;  H(Ns/2+1) = 1;  H(2:Ns/2) = 2;   % keep DC/Nyquist, double positive freqs
-    A  = ifft(F .* H, [], 1);
-end
-
-%% ------------------------------------------------------------------------
-%% [Part 2 - File 4/18] Part2_Rayleigh_Fading/Matlab codes/Main_Blocks/rayleigh_channel.m
-%% ------------------------------------------------------------------------
-function [r, h] = rayleigh_channel(s, P)
-% FIGURE BLOCK: h(t) = (hr + j*hi)*delta(t)   (Rayleigh flat fading)
-%   hr, hi ~ N(0, 1/2)  ->  amplitude Ah Rayleigh, phase thetah uniform [0,2*pi)
-% The channel is flat (delta) and constant during one symbol, independent
-% from symbol to symbol.  The complex gain acts on the analytic signal of the
-% real passband signal:   r(t) = Re{ h * s_analytic(t) }
-%   (amplitude Ah scaling + phase rotation thetah of the carrier)
-    N = size(s, 2);
-    h = sqrt(1/2) * (randn(1,N) + 1j*randn(1,N));
-    r = real(analytic_signal(s) .* h);
-end
-
-%% ------------------------------------------------------------------------
-%% [Part 2 - File 5/18] Part2_Rayleigh_Fading/Matlab codes/Main_Blocks/add_awgn.m
-%% ------------------------------------------------------------------------
-function y = add_awgn(r, No, P)
-% FIGURE BLOCK: adder "Sigma" with n(t)    (y(t) = r(t) + n(t))
-%   n(t) = nc(t)*cos(wc*t) - ns(t)*sin(wc*t)
-% nc(t), ns(t): zero-mean Gaussian, independent.
-% In the sampled simulation their per-sample variance is (No/2)*fs, which makes
-% the noise at the correlator output have variance No/2 per component
-% (the nc, ns variance No/2 given in the handout).
-    [Ns, N] = size(r);
-    sigma2  = (No/2) * P.fs;
-    nc = sqrt(sigma2) * randn(Ns, N);
-    ns = sqrt(sigma2) * randn(Ns, N);
-    n  = nc .* P.cos - ns .* P.sin;
-    y  = r + n;
-end
-
-%% ------------------------------------------------------------------------
-%% [Part 2 - File 6/18] Part2_Rayleigh_Fading/Matlab codes/Main_Blocks/channel_inversion.m
-%% ------------------------------------------------------------------------
-function y_inv = channel_inversion(y, h)
-% FIGURE BLOCK: "Channel Inversion"  (channel h known at the receiver)
-% Divides the received passband signal by the complex channel gain:
-%   y_inv(t) = Re{ y_analytic(t) / h }
-% This undoes both the amplitude Ah and the phase thetah of the channel.
-    y_inv = real(analytic_signal(y) ./ h);
-end
-
-%% ------------------------------------------------------------------------
-%% [Part 2 - File 7/18] Part2_Rayleigh_Fading/Matlab codes/Main_Blocks/rx_carrier_multiplier.m
-%% ------------------------------------------------------------------------
-function [mI, mQ] = rx_carrier_multiplier(y_inv, P)
-% FIGURE BLOCK: multiplier "x" with phi(t) at the RECEIVER.
-%   mI(t) = y_inv(t)*phi_I(t)       <- the only branch in Fig. 1 (BPSK)
-%   mQ(t) = y_inv(t)*phi_Q(t)       <- second branch, QPSK / 16-QAM only
-    mI = y_inv .* P.phi_I;
-    if nargout > 1
-        mQ = y_inv .* P.phi_Q;
-    end
-end
-
-%% ------------------------------------------------------------------------
-%% [Part 2 - File 8/18] Part2_Rayleigh_Fading/Matlab codes/Main_Blocks/integrator.m
-%% ------------------------------------------------------------------------
-function r = integrator(m, P)
-% FIGURE BLOCK: integrator  integral from 0 to Tb of ( . ) dt
-% Numerical integration over one symbol interval (sum of samples * dt).
-    r = P.dt * sum(m, 1);
-end
-
-%% ------------------------------------------------------------------------
-%% [Part 2 - File 9/18] Part2_Rayleigh_Fading/Matlab codes/BPSK/bpsk_encoder.m
-%% ------------------------------------------------------------------------
-function x = bpsk_encoder(b, Eb)
-% FIGURE BLOCK: "Polar NRZ Level Encoder"   (b_k -> x_k)
-%   b_k = 0 -> x_k = -sqrt(Eb),   b_k = 1 -> x_k = +sqrt(Eb)
-    x = sqrt(Eb) * (2*b - 1);
-end
-
-%% ------------------------------------------------------------------------
-%% [Part 2 - File 10/18] Part2_Rayleigh_Fading/Matlab codes/BPSK/bpsk_decision.m
-%% ------------------------------------------------------------------------
-function bhat = bpsk_decision(rI)
-% FIGURE BLOCK: "Decision Device", Threshold = 0
-%   rI > 0 -> bhat = 1,   rI <= 0 -> bhat = 0
-    bhat = double(rI > 0);
-end
-
-%% ------------------------------------------------------------------------
-%% [Part 2 - File 11/18] Part2_Rayleigh_Fading/Matlab codes/BPSK/bpsk_rayleigh.m
-%% ------------------------------------------------------------------------
+%% --- [Part 2 - Script 1/4] Part2_Rayleigh_Fading/Matlab codes/BPSK/bpsk_rayleigh.m ---
 %% Project Part 2 - Block 1: BPSK over Rayleigh flat fading  (Fig. 1 of the handout)
 %  Every line is tagged with the block of Fig. 1 that it implements:
 %  b_k -> [Polar NRZ Level Encoder] -> x_k -> [x phi(t)] -> [h(t)] -> [Sigma + n(t)]
 %      -> y_k -> [Channel Inversion] -> [x phi(t)] -> [integral 0..Tb] -> [Decision Device] -> bhat_k
-clear; clc; close all;
+clearvars; % (commented out close all so previous figures remain open)
 rng(1);
 
 %% Parameters
@@ -510,41 +365,13 @@ legend('Correlator output', 'Ideal symbols', 'Location','northeast', ...
        'TextColor','k', 'Color','w', 'EdgeColor','k', 'FontSize',11);
 % Axes are zoomed: deep fades (tiny |h|) amplify the noise and throw a few points far away.
 
-%% ------------------------------------------------------------------------
-%% [Part 2 - File 12/18] Part2_Rayleigh_Fading/Matlab codes/QPSK/qpsk_mapper.m
-%% ------------------------------------------------------------------------
-function x = qpsk_mapper(b, Eb)
-% QPSK symbol mapper (replaces the Polar NRZ Level Encoder of Fig. 1).
-% Constellation of the handout (b0 b1):
-%   00 -> -1-j    01 -> -1+j    11 -> +1+j    10 -> +1-j
-% b0 selects the I level, b1 selects the Q level.  Es = 2*Eb, so each axis
-% has amplitude sqrt(Eb).
-    a = sqrt(Eb);
-    B = reshape(b, 2, []);                       % row 1 = b0, row 2 = b1
-    x = a * ((2*B(1,:) - 1) + 1j*(2*B(2,:) - 1));
-end
-
-%% ------------------------------------------------------------------------
-%% [Part 2 - File 13/18] Part2_Rayleigh_Fading/Matlab codes/QPSK/qpsk_decision.m
-%% ------------------------------------------------------------------------
-function bhat = qpsk_decision(rI, rQ)
-% FIGURE BLOCK: "Decision Device" (threshold 0 on each axis), QPSK
-%   b0 = (I > 0),  b1 = (Q > 0)   -> bits interleaved as b0 b1 b0 b1 ...
-    Bh = zeros(2, numel(rI));
-    Bh(1,:) = rI > 0;
-    Bh(2,:) = rQ > 0;
-    bhat = Bh(:).';
-end
-
-%% ------------------------------------------------------------------------
-%% [Part 2 - File 14/18] Part2_Rayleigh_Fading/Matlab codes/QPSK/qpsk_rayleigh.m
-%% ------------------------------------------------------------------------
+%% --- [Part 2 - Script 2/4] Part2_Rayleigh_Fading/Matlab codes/QPSK/qpsk_rayleigh.m ---
 %% Project Part 2 - Block 2: QPSK over Rayleigh flat fading
 %  Same chain as Fig. 1 (BPSK) but with TWO orthogonal carriers phi_I(t), phi_Q(t):
 %  b -> [Mapper] -> x=I+jQ -> [x phi(t)] -> [h(t)] -> [Sigma + n(t)] -> [Channel Inversion]
 %     -> [x phi_I, x phi_Q] -> [integral 0..T] x2 -> [Decision Device] -> bhat
 %  Constellation (b0b1): 00 -> -1-j, 01 -> -1+j, 11 -> +1+j, 10 -> +1-j
-clear; clc; close all;
+clearvars; % (commented out close all so previous figures remain open)
 rng(2);
 
 %% Parameters
@@ -625,49 +452,13 @@ title('QPSK Constellation, E_b/N_o = 15 dB', 'Color','k', 'FontSize',14);
 legend('Correlator output', 'Ideal symbols', 'Location','northeast', ...
        'TextColor','k', 'Color','w', 'EdgeColor','k', 'FontSize',11);
 
-%% ------------------------------------------------------------------------
-%% [Part 2 - File 15/18] Part2_Rayleigh_Fading/Matlab codes/QAM16/qam16_mapper.m
-%% ------------------------------------------------------------------------
-function x = qam16_mapper(b, Eb)
-% 16-QAM symbol mapper (replaces the Polar NRZ Level Encoder of Fig. 1).
-% Constellation of the handout (b0 b1 b2 b3):
-%   b0b1 -> I level, b2b3 -> Q level, both Gray coded:
-%   00 -> -3,  01 -> -1,  11 -> +1,  10 -> +3
-% Average Es = 10*a^2 = 4*Eb  ->  a = sqrt(Eb/2.5)
-    a = sqrt(Eb/2.5);
-    B = reshape(b, 4, []);                       % rows = b0 b1 b2 b3
-    I = (2*B(1,:) - 1) .* (3 - 2*B(2,:));
-    Q = (2*B(3,:) - 1) .* (3 - 2*B(4,:));
-    x = a * (I + 1j*Q);
-end
-
-%% ------------------------------------------------------------------------
-%% [Part 2 - File 16/18] Part2_Rayleigh_Fading/Matlab codes/QAM16/qam16_decision.m
-%% ------------------------------------------------------------------------
-function bhat = qam16_decision(rI, rQ, Eb)
-% FIGURE BLOCK: "Decision Device", 16-QAM (thresholds 0, +-2a)
-% After normalising by a the levels are -3,-1,+1,+3, decision thresholds -2,0,+2.
-%   b0 = sign(I),  b1 = (|I| < 2)   (inner/outer level)
-%   b2 = sign(Q),  b3 = (|Q| < 2)
-    a  = sqrt(Eb/2.5);
-    I  = rI / a;   Q = rQ / a;
-    Bh = zeros(4, numel(rI));
-    Bh(1,:) = I > 0;
-    Bh(2,:) = abs(I) < 2;
-    Bh(3,:) = Q > 0;
-    Bh(4,:) = abs(Q) < 2;
-    bhat = Bh(:).';
-end
-
-%% ------------------------------------------------------------------------
-%% [Part 2 - File 17/18] Part2_Rayleigh_Fading/Matlab codes/QAM16/qam16_rayleigh.m
-%% ------------------------------------------------------------------------
+%% --- [Part 2 - Script 3/4] Part2_Rayleigh_Fading/Matlab codes/QAM16/qam16_rayleigh.m ---
 %% Project Part 2 - Block 3: 16-QAM over Rayleigh flat fading
 %  Same chain as Fig. 1 (BPSK) but with TWO orthogonal carriers phi_I(t), phi_Q(t):
 %  b -> [Mapper] -> x=I+jQ -> [x phi(t)] -> [h(t)] -> [Sigma + n(t)] -> [Channel Inversion]
 %     -> [x phi_I, x phi_Q] -> [integral 0..T] x2 -> [Decision Device] -> bhat
 %  Constellation (b0b1b2b3): b0b1 -> I, b2b3 -> Q, Gray: 00->-3, 01->-1, 11->+1, 10->+3
-clear; clc; close all;
+clearvars; % (commented out close all so previous figures remain open)
 rng(3);
 
 %% Parameters
@@ -750,14 +541,11 @@ title('16-QAM Constellation, E_b/N_o = 20 dB', 'Color','k', 'FontSize',14);
 legend('Correlator output', 'Ideal symbols', 'Location','northeast', ...
        'TextColor','k', 'Color','w', 'EdgeColor','k', 'FontSize',11);
 
-%% ------------------------------------------------------------------------
-%% [Part 2 - File 18/18] Part2_Rayleigh_Fading/Matlab codes/Comparison/compare_all.m
-%% ------------------------------------------------------------------------
+%% --- [Part 2 - Script 4/4] Part2_Rayleigh_Fading/Matlab codes/Comparison/compare_all.m ---
 %% Project Part 2 - Block 4: comparison of BPSK, QPSK and 16-QAM
 %  Run bpsk_rayleigh.m, qpsk_rayleigh.m and qam16_rayleigh.m first
 %  (each one saves its results to a .mat file).
-clear; clc; close all;
-
+clearvars; % (commented out close all so previous figures remain open)
 bp = load('bpsk_results.mat');
 qp = load('qpsk_results.mat');
 qa = load('qam16_results.mat');
@@ -783,296 +571,24 @@ legend('BPSK (sim)','QPSK (sim)','16-QAM (sim)', ...
        'Location','southwest', 'TextColor','k', 'Color','w', 'EdgeColor','k', 'FontSize',11);
 % Note: BPSK and QPSK have identical BER vs Eb/No, so their curves overlap.
 
-
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%  PART 3: 256-SUBCARRIER CODED & INTERLEAVED OFDM OVER FLAT & FREQ-SELECTIVE FADING
-%   Rate 1/5 Repetition Coding, Matrix Block Interleaving, Unitary 256-pt IFFT/FFT, CP & All 8 Cases
-%   Files in Part 3: 15
+%%  PART 3: 256-SUBCARRIER CODED & INTERLEAVED OFDM OVER RAYLEIGH FADING
+%   Rate 1/5 Repetition Coding, Block Interleaving, Flat & Freq-Selective
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-%% ------------------------------------------------------------------------
-%% [Part 3 - File 1/15] Part3_OFDM_System/Matlab codes/Main_Blocks/rep_encoder.m
-%% ------------------------------------------------------------------------
-function c = rep_encoder(b, N_coded, use_coding)
-% BLOCK 1 (Tx): Channel Coding (No Coding or Rate 1/5 Repetition Code)
-%
-% Inputs:
-%   b          : Input data bits matrix (N_data x N_sym), each column = 1 OFDM symbol
-%                - No coding      : N_data = N_coded (256 for BPSK, 1024 for 16-QAM)
-%                - Rate 1/5 coding: N_data = floor(N_coded / 5) (51 for BPSK, 204 for 16-QAM)
-%   N_coded    : Total coded bits per OFDM symbol (256 for BPSK, 1024 for 16-QAM)
-%   use_coding : Boolean (false = no coding, true = rate 1/5 repetition)
-%
-% Output:
-%   c          : Coded bits matrix (N_coded x N_sym)
-
-if ~use_coding
-    assert(size(b, 1) == N_coded, ...
-        'No-coding mode requires %d rows per OFDM symbol.', N_coded);
-    c = b;
-    return;
-end
-
-rep_factor = 5;
-N_data = floor(N_coded / rep_factor);       % 51 (BPSK) or 204 (16-QAM)
-N_pad  = N_coded - rep_factor * N_data;     % 1  (BPSK) or 4   (16-QAM)
-N_sym  = size(b, 2);
-
-assert(size(b, 1) == N_data, ...
-    'Rate 1/5 coding requires %d data bits per OFDM symbol (got %d).', N_data, size(b, 1));
-
-% Repeat each bit 5 times along columns, then append zero padding
-c_rep = repelem(b, rep_factor, 1);
-c     = [c_rep; zeros(N_pad, N_sym)];
-end
-
-%% ------------------------------------------------------------------------
-%% [Part 3 - File 2/15] Part3_OFDM_System/Matlab codes/Main_Blocks/rep_decoder.m
-%% ------------------------------------------------------------------------
-function b_hat = rep_decoder(c_hat, N_coded, use_coding)
-% BLOCK 1 (Rx): Channel Decoding (No Coding or Rate 1/5 Hard Majority Voting)
-%
-% Inputs:
-%   c_hat      : Received hard-decision bits matrix (N_coded x N_sym)
-%   N_coded    : Total coded bits per OFDM symbol (256 for BPSK, 1024 for 16-QAM)
-%   use_coding : Boolean (false = no coding, true = rate 1/5 repetition)
-%
-% Output:
-%   b_hat      : Decoded data bits matrix (N_data x N_sym)
-
-assert(size(c_hat, 1) == N_coded, ...
-    'Expected %d rows per OFDM symbol (got %d).', N_coded, size(c_hat, 1));
-
-if ~use_coding
-    b_hat = c_hat;
-    return;
-end
-
-rep_factor = 5;
-N_data = floor(N_coded / rep_factor);       % 51 (BPSK) or 204 (16-QAM)
-N_sym  = size(c_hat, 2);
-
-% 1. Strip the padded zeros at the end of each OFDM symbol
-c_valid = c_hat(1 : rep_factor * N_data, :);
-
-% 2. Group every 5 repeated bits into columns and apply majority voting (>= 3)
-blocks = reshape(c_valid, rep_factor, []);  % 5 x (N_data * N_sym)
-votes  = sum(blocks, 1) >= 3;               % logical 1 x (N_data * N_sym)
-b_hat  = double(reshape(votes, N_data, N_sym));
-end
-
-%% ------------------------------------------------------------------------
-%% [Part 3 - File 3/15] Part3_OFDM_System/Matlab codes/Main_Blocks/block_interleaver.m
-%% ------------------------------------------------------------------------
-function c_int = block_interleaver(c, n_rows, n_cols)
-% BLOCK 2 (Tx): Matrix Block Interleaver
-%   Writes bits row-by-row into an (n_rows x n_cols) matrix,
-%   then reads them out column-by-column.
-%
-% Inputs:
-%   c      : Coded bits matrix (N_coded x N_sym)
-%   n_rows : Number of interleaver rows    (e.g., 16 for BPSK, 32 for 16-QAM)
-%   n_cols : Number of interleaver columns (e.g., 16 for BPSK, 32 for 16-QAM)
-%
-% Output:
-%   c_int  : Interleaved bits matrix (same size as c)
-
-L = n_rows * n_cols;
-assert(mod(numel(c), L) == 0, ...
-    'Total bits (%d) must be a multiple of interleaver size (%d x %d = %d).', ...
-    numel(c), n_rows, n_cols, L);
-
-N_blocks = numel(c) / L;
-
-% MATLAB is column-major, so reshape to (n_cols x n_rows) then transpose
-% each 2D page -> equivalent to writing row-by-row into (n_rows x n_cols)
-tmp   = reshape(c, n_cols, n_rows, N_blocks);
-tmp   = permute(tmp, [2, 1, 3]);          % now (n_rows x n_cols x N_blocks)
-c_int = reshape(tmp, size(c));            % reads out column-by-column
-end
-
-%% ------------------------------------------------------------------------
-%% [Part 3 - File 4/15] Part3_OFDM_System/Matlab codes/Main_Blocks/block_deinterleaver.m
-%% ------------------------------------------------------------------------
-function c_deint = block_deinterleaver(c_int, n_rows, n_cols)
-% BLOCK 2 (Rx): Matrix Block De-interleaver
-%   Exact inverse of block_interleaver:
-%   Writes bits column-by-column into (n_rows x n_cols), reads row-by-row.
-%
-% Inputs:
-%   c_int  : Interleaved bits matrix (N_coded x N_sym)
-%   n_rows : Number of interleaver rows
-%   n_cols : Number of interleaver columns
-%
-% Output:
-%   c_deint: De-interleaved bits matrix (same size as c_int)
-
-L = n_rows * n_cols;
-assert(mod(numel(c_int), L) == 0, ...
-    'Total bits (%d) must be a multiple of interleaver size (%d x %d = %d).', ...
-    numel(c_int), n_rows, n_cols, L);
-
-N_blocks = numel(c_int) / L;
-
-% Write column-by-column into (n_rows x n_cols), transpose, then read column-by-column (= row-by-row)
-tmp     = reshape(c_int, n_rows, n_cols, N_blocks);
-tmp     = permute(tmp, [2, 1, 3]);        % now (n_cols x n_rows x N_blocks)
-c_deint = reshape(tmp, size(c_int));
-end
-
-%% ------------------------------------------------------------------------
-%% [Part 3 - File 5/15] Part3_OFDM_System/Matlab codes/Main_Blocks/ofdm_mod.m
-%% ------------------------------------------------------------------------
-function tx_cp = ofdm_mod(X, N_fft, L_cp)
-% BLOCK 3 (Tx): 256-point IFFT + Add Cyclic Extension (Cyclic Prefix)
-%
-% Inputs:
-%   X     : Frequency-domain modulated symbols (N_fft x N_sym)
-%   N_fft : IFFT size (256 in Part 3)
-%   L_cp  : Cyclic Prefix length in samples (e.g., 32 or 64)
-%
-% Output:
-%   tx_cp : Time-domain OFDM symbols with CP ((N_fft + L_cp) x N_sym)
-
-assert(size(X, 1) == N_fft, ...
-    'Input must have %d subcarriers per OFDM symbol (got %d).', N_fft, size(X, 1));
-
-% Unitary IFFT along columns (preserves signal & noise power)
-x_time = ifft(X, N_fft, 1) * sqrt(N_fft);
-
-% Add Cyclic Prefix (copy last L_cp samples to the beginning)
-if L_cp > 0
-    tx_cp = [x_time(end - L_cp + 1 : end, :); x_time];
-else
-    tx_cp = x_time;
-end
-end
-
-%% ------------------------------------------------------------------------
-%% [Part 3 - File 6/15] Part3_OFDM_System/Matlab codes/Main_Blocks/ofdm_demod.m
-%% ------------------------------------------------------------------------
-function Y = ofdm_demod(rx_cp, N_fft, L_cp)
-% BLOCK 3 (Rx): Remove Cyclic Prefix + 256-point FFT
-%
-% Inputs:
-%   rx_cp : Received time-domain OFDM symbols with CP ((N_fft + L_cp) x N_sym)
-%   N_fft : FFT size (256 in Part 3)
-%   L_cp  : Cyclic Prefix length in samples
-%
-% Output:
-%   Y     : Received frequency-domain symbols (N_fft x N_sym)
-
-assert(size(rx_cp, 1) == N_fft + L_cp, ...
-    'Expected %d samples per OFDM symbol (got %d).', N_fft + L_cp, size(rx_cp, 1));
-
-% Remove Cyclic Prefix
-rx_no_cp = rx_cp(L_cp + 1 : end, :);
-
-% Unitary FFT along columns
-Y = fft(rx_no_cp, N_fft, 1) / sqrt(N_fft);
-end
-
-%% ------------------------------------------------------------------------
-%% [Part 3 - File 7/15] Part3_OFDM_System/Matlab codes/Main_Blocks/ofdm_channel.m
-%% ------------------------------------------------------------------------
-function [rx_cp, H] = ofdm_channel(tx_cp, N_fft, L_cp, No, channel_type)
-% BLOCK 4 (Channel): Rayleigh Flat Fading or Frequency-Selective Fading + AWGN
-%
-% Inputs:
-%   tx_cp        : Transmitted time-domain OFDM symbols with CP ((N_fft+L_cp) x N_sym)
-%   N_fft        : FFT size (256)
-%   L_cp         : Cyclic Prefix length
-%   No           : Noise PSD (complex AWGN variance = No/2 per I/Q component)
-%   channel_type : 'flat' or 'freq_selective'
-%
-% Outputs:
-%   rx_cp        : Received time-domain OFDM symbols with CP ((N_fft+L_cp) x N_sym)
-%   H            : Complex frequency-domain channel gain (for equalization at Rx)
-%                  - 'flat'          : (1 x N_sym)     same h for all 256 subcarriers
-%                  - 'freq_selective': (N_fft x N_sym) independent H_k per subcarrier
-
-N_sym = size(tx_cp, 2);
-
-switch lower(channel_type)
-    case 'flat'
-        % Rayleigh flat fading: hr, hi ~ N(0, 1/2), constant over one OFDM symbol
-        H = sqrt(1/2) * (randn(1, N_sym) + 1j*randn(1, N_sym));
-        r_cp = tx_cp .* H;
-
-    case 'freq_selective'
-        % Independent Rayleigh fading per sub-channel, modeled in frequency domain
-        H = sqrt(1/2) * (randn(N_fft, N_sym) + 1j*randn(N_fft, N_sym));
-
-        % Apply H_k in frequency domain, convert back to time domain + CP
-        x_no_cp = tx_cp(L_cp + 1 : end, :);
-        X_freq  = fft(x_no_cp, N_fft, 1) / sqrt(N_fft);
-        r_time  = ifft(H .* X_freq, N_fft, 1) * sqrt(N_fft);
-        if L_cp > 0
-            r_cp = [r_time(end - L_cp + 1 : end, :); r_time];
-        else
-            r_cp = r_time;
-        end
-
-    otherwise
-        error('Unknown channel_type "%s". Use ''flat'' or ''freq_selective''.', channel_type);
-end
-
-% Add Complex AWGN: nc, ns ~ N(0, No/2)
-noise = sqrt(No/2) * (randn(size(r_cp)) + 1j*randn(size(r_cp)));
-rx_cp = r_cp + noise;
-end
-
-%% ------------------------------------------------------------------------
-%% [Part 3 - File 8/15] Part3_OFDM_System/Matlab codes/Main_Blocks/ofdm_equalizer.m
-%% ------------------------------------------------------------------------
-function X_eq = ofdm_equalizer(Y, H)
-% BLOCK 4 (Rx): Frequency-Domain Channel Inversion (Zero-Forcing Equalizer)
-%   Assumes perfect Channel State Information (CSI) at the receiver.
-%
-% Inputs:
-%   Y    : Received frequency-domain symbols after FFT (N_fft x N_sym)
-%   H    : Complex channel gain (1 x N_sym for flat, or N_fft x N_sym for freq_selective)
-%
-% Output:
-%   X_eq : Equalized frequency-domain symbols (N_fft x N_sym)
-
-X_eq = Y ./ H;
-end
-
-%% ------------------------------------------------------------------------
-%% [Part 3 - File 9/15] Part3_OFDM_System/Matlab codes/BPSK/bpsk_encoder.m
-%% ------------------------------------------------------------------------
-function x = bpsk_encoder(b, Eb)
-% Polar NRZ Level Encoder (reused from Part 2)
-%   b_k = 0 -> x_k = -sqrt(Eb),   b_k = 1 -> x_k = +sqrt(Eb)
-x = sqrt(Eb) * (2*b - 1);
-end
-
-%% ------------------------------------------------------------------------
-%% [Part 3 - File 10/15] Part3_OFDM_System/Matlab codes/BPSK/bpsk_decision.m
-%% ------------------------------------------------------------------------
-function bhat = bpsk_decision(rI)
-% Decision Device, Threshold = 0 (reused from Part 2)
-%   rI > 0 -> bhat = 1,   rI <= 0 -> bhat = 0
-bhat = double(rI > 0);
-end
-
-%% ------------------------------------------------------------------------
-%% [Part 3 - File 11/15] Part3_OFDM_System/Matlab codes/BPSK/ofdm_bpsk.m
-%% ------------------------------------------------------------------------
+%% --- [Part 3 - Script 1/3] Part3_OFDM_System/Matlab codes/BPSK/ofdm_bpsk.m ---
 %% Project Part 3 - BPSK OFDM System Simulation
 %  Chain: Data bits -> Coding -> Interleaver -> BPSK Mapper -> 256-pt IFFT
 %         -> Add CP -> Channel (Flat / Freq-Selective + AWGN)
 %         -> Remove CP -> 256-pt FFT -> Equalizer -> BPSK Demapper
 %         -> De-interleaver -> Decoder
-clear; clc; close all;
+clearvars; % (commented out close all so previous figures remain open)
 rng(1);
 
 % Automatically add Main_Blocks folder to MATLAB path
-this_dir = fileparts(mfilename('fullpath'));
-addpath(fullfile(this_dir, '..', 'Main_Blocks'));
+% Helper functions are defined locally at the end of this file.
 
 %% System Parameters
 N_fft    = 256;          % 256-point IFFT/FFT
@@ -1157,7 +673,7 @@ end
 BER_th = 0.5 * (1 - sqrt(SNR_lin ./ (1 + SNR_lin)));
 
 % Save results in "Matlab codes" folder (matching Part 2 convention)
-save(fullfile(this_dir, '..', 'ofdm_bpsk_results.mat'), 'SNR_dB', 'BER', 'BER_th', 'cases');
+save('ofdm_bpsk_results.mat', 'SNR_dB', 'BER', 'BER_th', 'cases');
 
 %% ===================== PLOT =====================
 blue   = [0 0.447 0.741];
@@ -1181,52 +697,17 @@ title('BPSK OFDM BER over Flat and Frequency-Selective Rayleigh Fading', 'Color'
 legend(cases{1,3}, cases{2,3}, cases{3,3}, cases{4,3}, 'Rayleigh Uncoded (Theory)', ...
        'Location', 'southwest', 'TextColor', 'k', 'Color', 'w', 'EdgeColor', 'k', 'FontSize', 11);
 
-%% ------------------------------------------------------------------------
-%% [Part 3 - File 12/15] Part3_OFDM_System/Matlab codes/QAM16/qam16_mapper.m
-%% ------------------------------------------------------------------------
-function x = qam16_mapper(b, Eb)
-% 16-QAM symbol mapper (reused from Part 2)
-% Constellation (b0 b1 b2 b3): b0b1 -> I, b2b3 -> Q, Gray coded:
-%   00 -> -3,  01 -> -1,  11 -> +1,  10 -> +3
-% Average Es = 10*a^2 = 4*Eb  ->  a = sqrt(Eb/2.5)
-a = sqrt(Eb/2.5);
-B = reshape(b, 4, []);                       % rows = b0 b1 b2 b3
-I = (2*B(1,:) - 1) .* (3 - 2*B(2,:));
-Q = (2*B(3,:) - 1) .* (3 - 2*B(4,:));
-x = a * (I + 1j*Q);
-end
-
-%% ------------------------------------------------------------------------
-%% [Part 3 - File 13/15] Part3_OFDM_System/Matlab codes/QAM16/qam16_decision.m
-%% ------------------------------------------------------------------------
-function bhat = qam16_decision(rI, rQ, Eb)
-% 16-QAM Decision Device, thresholds 0 and +-2a (reused from Part 2)
-%   b0 = sign(I),  b1 = (|I| < 2)
-%   b2 = sign(Q),  b3 = (|Q| < 2)
-a  = sqrt(Eb/2.5);
-I  = rI / a;   Q = rQ / a;
-Bh = zeros(4, numel(rI));
-Bh(1,:) = I > 0;
-Bh(2,:) = abs(I) < 2;
-Bh(3,:) = Q > 0;
-Bh(4,:) = abs(Q) < 2;
-bhat = Bh(:).';
-end
-
-%% ------------------------------------------------------------------------
-%% [Part 3 - File 14/15] Part3_OFDM_System/Matlab codes/QAM16/ofdm_qam16.m
-%% ------------------------------------------------------------------------
+%% --- [Part 3 - Script 2/3] Part3_OFDM_System/Matlab codes/QAM16/ofdm_qam16.m ---
 %% Project Part 3 - 16-QAM OFDM System Simulation
 %  Chain: Data bits -> Coding -> Interleaver (32x32) -> 16-QAM Mapper -> 256-pt IFFT
 %         -> Add CP -> Channel (Flat / Freq-Selective + AWGN)
 %         -> Remove CP -> 256-pt FFT -> Equalizer -> 16-QAM Demapper
 %         -> De-interleaver (32x32) -> Decoder
-clear; clc; close all;
+clearvars; % (commented out close all so previous figures remain open)
 rng(2);
 
 % Automatically add Main_Blocks folder to MATLAB path
-this_dir = fileparts(mfilename('fullpath'));
-addpath(fullfile(this_dir, '..', 'Main_Blocks'));
+% Helper functions are defined locally at the end of this file.
 
 %% System Parameters
 N_fft    = 256;          % 256-point IFFT/FFT
@@ -1311,7 +792,7 @@ end
 BER_th = (3/4) * 0.5 .* (1 - sqrt(0.4 * SNR_lin ./ (1 + 0.4 * SNR_lin)));
 
 % Save results in "Matlab codes" folder (matching Part 2 convention)
-save(fullfile(this_dir, '..', 'ofdm_qam16_results.mat'), 'SNR_dB', 'BER', 'BER_th', 'cases');
+save('ofdm_qam16_results.mat', 'SNR_dB', 'BER', 'BER_th', 'cases');
 
 %% ===================== PLOT =====================
 blue   = [0 0.447 0.741];
@@ -1335,18 +816,12 @@ title('16-QAM OFDM BER over Flat and Frequency-Selective Rayleigh Fading', 'Colo
 legend(cases{1,3}, cases{2,3}, cases{3,3}, cases{4,3}, 'Rayleigh Uncoded (Theory, approx.)', ...
        'Location', 'southwest', 'TextColor', 'k', 'Color', 'w', 'EdgeColor', 'k', 'FontSize', 11);
 
-%% ------------------------------------------------------------------------
-%% [Part 3 - File 15/15] Part3_OFDM_System/Matlab codes/Comparison/compare_ofdm_all.m
-%% ------------------------------------------------------------------------
+%% --- [Part 3 - Script 3/3] Part3_OFDM_System/Matlab codes/Comparison/compare_ofdm_all.m ---
 %% Project Part 3 - Combined Comparison of All 8 OFDM Cases (BPSK & 16-QAM)
 %  Run BPSK/ofdm_bpsk.m and QAM16/ofdm_qam16.m first to generate the .mat files.
-clear; clc; close all;
-
-this_dir  = fileparts(mfilename('fullpath'));
-codes_dir = fileparts(this_dir);
-
-bp = load(fullfile(codes_dir, 'ofdm_bpsk_results.mat'));
-qa = load(fullfile(codes_dir, 'ofdm_qam16_results.mat'));
+clearvars; % (commented out close all so previous figures remain open)
+bp = load('ofdm_bpsk_results.mat');
+qa = load('ofdm_qam16_results.mat');
 
 blue   = [0 0.447 0.741];
 red    = [0.85 0.15 0.10];
@@ -1380,18 +855,15 @@ legend('BPSK: Flat - No Coding',        'BPSK: Flat - Rate 1/5 Coding', ...
        '16-QAM: Freq-Sel. - No Coding', '16-QAM: Freq-Sel. - Rate 1/5 Coding', ...
        'Location', 'southwest', 'TextColor', 'k', 'Color', 'w', 'EdgeColor', 'k', 'FontSize', 9.5);
 
-
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%  PART 4: CHANNEL CODING WITH HAMMING AND BCH CODES OVER AWGN
-%   BPSK with (7,4) & (15,11) Hamming Codes; 16-QAM & QPSK with (255,131) BCH Code
-%   Files in Part 4: 3
+%   BPSK with (7,4) & (15,11) Hamming; 16-QAM & QPSK with (255,131) BCH
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-%% ------------------------------------------------------------------------
-%% [Part 4 - File 1/3] Part4_Error_Control_Coding/Matlab codes/BPSK_7_4_Hamming_Code.m
-%% ------------------------------------------------------------------------
+%% --- [Part 4 - Script 1/3] Part4_Error_Control_Coding/Matlab codes/BPSK_7_4_Hamming_Code.m ---
+clearvars;
 n = 7;  k = 4;  R = k/n;
 N = 4e6;                                   % information bits (multiple of 4)
 msg  = randi([0 1], N, 1);                 % column vector
@@ -1424,14 +896,14 @@ for w = 2:7
 end
 BER_th = BER_th / 4;
 
+figure;
 semilogy(EbN0_dB, BER_coded, 'o-', EbN0_dB, BER_th, '--', EbN0_dB, BER_uncoded, 's-');
 grid on; xlabel('Eb/N0 (dB)'); ylabel('BER');
 legend('BPSK + Hamming(7,4) sim', 'Hamming(7,4) analytic', 'BPSK uncoded');
 title('BPSK with (7,4) Hamming code');
 
-%% ------------------------------------------------------------------------
-%% [Part 4 - File 2/3] Part4_Error_Control_Coding/Matlab codes/BPSK_15_11_Hamming_Code.m
-%% ------------------------------------------------------------------------
+%% --- [Part 4 - Script 2/3] Part4_Error_Control_Coding/Matlab codes/BPSK_15_11_Hamming_Code.m ---
+clearvars;
 n = 15;  k = 11;  R = k/n;
 N = 11*400000;                              % 4.4e6 information bits (multiple of 11)
 msg  = randi([0 1], N, 1);
@@ -1464,17 +936,15 @@ for w = 2:15
 end
 BER_th = BER_th / k;
 
+figure;
 semilogy(EbN0_dB, BER_coded, 'o-', EbN0_dB, BER_th, '--', EbN0_dB, BER_uncoded, 's-');
 grid on; xlabel('Eb/N0 (dB)'); ylabel('BER');
 legend('BPSK + Hamming(15,11) sim', 'Hamming(15,11) analytic', 'BPSK uncoded');
 title('BPSK with (15,11) Hamming code');
 
-%% ------------------------------------------------------------------------
-%% [Part 4 - File 3/3] Part4_Error_Control_Coding/Matlab codes/Part_4_16_QAM_255_131_Hamming_Code.m
-%% ------------------------------------------------------------------------
+%% --- [Part 4 - Script 3/3] Part4_Error_Control_Coding/Matlab codes/Part_4_16_QAM_255_131_Hamming_Code.m ---
 %% Part 4 - 16QAM and QPSK with a BCH (255,131) code over AWGN
-clear; clc; close all;
-
+clearvars; % (commented out close all so previous figures remain open)
 n = 255;  k = 131;  t = 18;  R = k/n;      % BCH(255,131): corrects t = 18 errors, dmin = 37
 nblk = 2000;                                % number of blocks (multiple of 4). Use 10000 for the final run
 
@@ -1568,4 +1038,476 @@ xlabel('Eb/N0 (dB)'); ylabel('BER');
 legend('16QAM + BCH sim', '16QAM + BCH analytic', '16QAM uncoded', ...
        'QPSK + BCH sim',  'QPSK + BCH analytic',  'QPSK uncoded', 'Location', 'southwest');
 title('BCH (255,131) with 16QAM and QPSK');
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%  PART 5: CROSS-PART SYNTHESIS PLOT (END-TO-END COURSE PROGRESSION)
+%   Overlays Part 1 (AWGN), Part 2 (Rayleigh Flat Fading), and
+%   Part 3 (Coded 1/5 Interleaved OFDM over Frequency-Selective Fading)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% --- [Part 5 - Cross-Part Synthesis] End-to-End Course Progression ---
+clearvars;
+p1 = load('part1_awgn_results.mat');
+p2_bp = load('bpsk_results.mat');
+p2_qa = load('qam16_results.mat');
+p3_bp = load('ofdm_bpsk_results.mat');
+p3_qa = load('ofdm_qam16_results.mat');
+
+blue  = [0 0.447 0.741];
+red   = [0.80 0.15 0.15];
+green = [0.10 0.55 0.20];
+
+figure('Name', 'End-to-End Course Progression', 'Color', 'w', 'Position', [100 100 960 620]);
+
+% Part 1: AWGN (Single-Carrier)
+semilogy(p1.EbN0_bpsk,  p1.BER_bpsk,  '-o',  'Color', blue,  'LineWidth', 2.2, 'MarkerSize', 6.5, 'MarkerFaceColor', blue); hold on;
+semilogy(p1.EbN0_16qam, p1.BER_16qam, '--o', 'Color', blue,  'LineWidth', 2.2, 'MarkerSize', 6.5, 'MarkerFaceColor', 'w');
+
+% Part 2: Rayleigh Flat Fading (1/gamma)
+semilogy(p2_bp.SNR_dB,  p2_bp.BER,    '-s',  'Color', red,   'LineWidth', 2.2, 'MarkerSize', 6.5, 'MarkerFaceColor', red);
+semilogy(p2_qa.SNR_dB,  p2_qa.BER,    '--s', 'Color', red,   'LineWidth', 2.2, 'MarkerSize', 6.5, 'MarkerFaceColor', 'w');
+
+% Part 3: Coded 1/5 Interleaved OFDM over Freq-Selective Fading (1/gamma^3)
+semilogy(p3_bp.SNR_dB,  p3_bp.BER(4,:), '-d',  'Color', green, 'LineWidth', 2.4, 'MarkerSize', 7.0, 'MarkerFaceColor', green);
+semilogy(p3_qa.SNR_dB,  p3_qa.BER(4,:), '--d', 'Color', green, 'LineWidth', 2.4, 'MarkerSize', 7.0, 'MarkerFaceColor', 'w');
+
+% Reference line at BER = 1e-3
+yline(1e-3, 'k:', 'LineWidth', 1.2, 'HandleVisibility', 'off');
+
+% Annotations for Rayleigh Penalty (+17.2 dB) and OFDM Diversity Gain (-10.6 dB)
+plot([6.8 24.0], [1.35e-3 1.35e-3], '-', 'Color', red, 'LineWidth', 1.8, 'HandleVisibility', 'off');
+text(15.4, 1.85e-3, 'Rayleigh Penalty (+17.2 dB)', 'Color', red, 'FontWeight', 'bold', ...
+     'FontSize', 10, 'HorizontalAlignment', 'center', 'BackgroundColor', 'w', 'EdgeColor', red);
+
+plot([13.4 24.0], [6.5e-4 6.5e-4], '-', 'Color', green, 'LineWidth', 1.8, 'HandleVisibility', 'off');
+text(18.7, 4.2e-4, 'OFDM Diversity Gain (-10.6 dB)', 'Color', green, 'FontWeight', 'bold', ...
+     'FontSize', 10, 'HorizontalAlignment', 'center', 'BackgroundColor', 'w', 'EdgeColor', green);
+
+grid on; ylim([1e-5 1]); xlim([0 30]);
+set(gca, 'Color', 'w', 'XColor', 'k', 'YColor', 'k', 'GridColor', 'k', ...
+         'GridAlpha', 0.25, 'MinorGridAlpha', 0.12, 'FontSize', 12, 'LineWidth', 1);
+xlabel('E_b/N_0 (dB)', 'Color', 'k', 'FontSize', 13);
+ylabel('Bit Error Rate (BER)', 'Color', 'k', 'FontSize', 13);
+title('End-to-End Course Progression: AWGN \rightarrow Rayleigh Flat Fading \rightarrow Coded Interleaved OFDM', 'Color', 'k', 'FontSize', 13);
+legend('Part 1: BPSK - AWGN (Single-Carrier)', ...
+       'Part 1: 16-QAM - AWGN (Single-Carrier)', ...
+       'Part 2: BPSK - Rayleigh Flat Fading (1/\gamma)', ...
+       'Part 2: 16-QAM - Rayleigh Flat Fading (1/\gamma)', ...
+       'Part 3: BPSK - OFDM Coded 1/5 Freq-Sel. (1/\gamma^3)', ...
+       'Part 3: 16-QAM - OFDM Coded 1/5 Freq-Sel. (1/\gamma^3)', ...
+       'Location', 'southwest', 'TextColor', 'k', 'Color', 'w', 'EdgeColor', 'k', 'FontSize', 10);
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%  LOCAL HELPER FUNCTIONS (Parts 2 & 3 — Required at End of File by MATLAB)
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% === Part 2 Shared Passband Blocks (Main_Blocks/) ===
+
+% Source: Part2_Rayleigh_Fading/Matlab codes/Main_Blocks/sim_params.m
+function P = sim_params()
+% Common simulation parameters (time-domain, passband simulation of Fig. 1).
+%   T   : symbol duration (T = Tb for BPSK). Time is normalised, T = 1 s.
+%   fc  : carrier frequency, chosen so that there is an INTEGER number of
+%         carrier cycles inside one symbol (makes the correlator exact).
+%   Ns  : number of time samples per symbol (oversampling).
+%   phi_I(t) =  sqrt(2/T)*cos(2*pi*fc*t)   <- the carrier phi(t) of Fig. 1
+%   phi_Q(t) = -sqrt(2/T)*sin(2*pi*fc*t)   <- 90-degree carrier (QPSK / 16-QAM only)
+    P.T     = 1;
+    P.fc    = 2/P.T;                         % 2 carrier cycles per symbol
+    P.Ns    = 16;                            % samples per symbol (must be even)
+    P.dt    = P.T/P.Ns;                      % sampling interval
+    P.fs    = 1/P.dt;                        % sampling frequency
+    P.t     = (0:P.Ns-1).' * P.dt;           % time axis of ONE symbol interval [0,T)
+    P.cos   = cos(2*pi*P.fc*P.t);            % cos(2*pi*fc*t)
+    P.sin   = sin(2*pi*P.fc*P.t);            % sin(2*pi*fc*t)
+    P.phi_I =  sqrt(2/P.T) * P.cos;          % phi(t) of Fig. 1
+    P.phi_Q = -sqrt(2/P.T) * P.sin;          % quadrature carrier
+end
+
+% Source: Part2_Rayleigh_Fading/Matlab codes/Main_Blocks/carrier_modulator.m
+function s = carrier_modulator(x, P)
+% FIGURE BLOCK: multiplier "x" with phi(t) at the TRANSMITTER.
+% Every symbol x_k multiplies the carrier during its symbol interval:
+%   s(t) = real(x_k)*phi_I(t) + imag(x_k)*phi_Q(t)
+% For BPSK x_k is real, so s(t) = x_k*phi(t) exactly as in Fig. 1.
+% Output: Ns x N matrix, column k = samples of the k-th symbol interval.
+    s = P.phi_I * real(x) + P.phi_Q * imag(x);
+end
+
+% Source: Part2_Rayleigh_Fading/Matlab codes/Main_Blocks/analytic_signal.m
+function A = analytic_signal(S)
+% Analytic signal (signal + j*Hilbert transform) of every column of S.
+% Used to apply a COMPLEX gain h = hr + j*hi to a real passband signal
+% (in the channel block h(t) and in the Channel Inversion block).
+% Each column is one symbol interval, containing an integer number of carrier
+% cycles, so the result is exact for the carrier.
+    Ns = size(S,1);
+    F  = fft(S, [], 1);
+    H  = zeros(Ns,1);
+    H(1) = 1;  H(Ns/2+1) = 1;  H(2:Ns/2) = 2;   % keep DC/Nyquist, double positive freqs
+    A  = ifft(F .* H, [], 1);
+end
+
+% Source: Part2_Rayleigh_Fading/Matlab codes/Main_Blocks/rayleigh_channel.m
+function [r, h] = rayleigh_channel(s, P)
+% FIGURE BLOCK: h(t) = (hr + j*hi)*delta(t)   (Rayleigh flat fading)
+%   hr, hi ~ N(0, 1/2)  ->  amplitude Ah Rayleigh, phase thetah uniform [0,2*pi)
+% The channel is flat (delta) and constant during one symbol, independent
+% from symbol to symbol.  The complex gain acts on the analytic signal of the
+% real passband signal:   r(t) = Re{ h * s_analytic(t) }
+%   (amplitude Ah scaling + phase rotation thetah of the carrier)
+    N = size(s, 2);
+    h = sqrt(1/2) * (randn(1,N) + 1j*randn(1,N));
+    r = real(analytic_signal(s) .* h);
+end
+
+% Source: Part2_Rayleigh_Fading/Matlab codes/Main_Blocks/add_awgn.m
+function y = add_awgn(r, No, P)
+% FIGURE BLOCK: adder "Sigma" with n(t)    (y(t) = r(t) + n(t))
+%   n(t) = nc(t)*cos(wc*t) - ns(t)*sin(wc*t)
+% nc(t), ns(t): zero-mean Gaussian, independent.
+% In the sampled simulation their per-sample variance is (No/2)*fs, which makes
+% the noise at the correlator output have variance No/2 per component
+% (the nc, ns variance No/2 given in the handout).
+    [Ns, N] = size(r);
+    sigma2  = (No/2) * P.fs;
+    nc = sqrt(sigma2) * randn(Ns, N);
+    ns = sqrt(sigma2) * randn(Ns, N);
+    n  = nc .* P.cos - ns .* P.sin;
+    y  = r + n;
+end
+
+% Source: Part2_Rayleigh_Fading/Matlab codes/Main_Blocks/channel_inversion.m
+function y_inv = channel_inversion(y, h)
+% FIGURE BLOCK: "Channel Inversion"  (channel h known at the receiver)
+% Divides the received passband signal by the complex channel gain:
+%   y_inv(t) = Re{ y_analytic(t) / h }
+% This undoes both the amplitude Ah and the phase thetah of the channel.
+    y_inv = real(analytic_signal(y) ./ h);
+end
+
+% Source: Part2_Rayleigh_Fading/Matlab codes/Main_Blocks/rx_carrier_multiplier.m
+function [mI, mQ] = rx_carrier_multiplier(y_inv, P)
+% FIGURE BLOCK: multiplier "x" with phi(t) at the RECEIVER.
+%   mI(t) = y_inv(t)*phi_I(t)       <- the only branch in Fig. 1 (BPSK)
+%   mQ(t) = y_inv(t)*phi_Q(t)       <- second branch, QPSK / 16-QAM only
+    mI = y_inv .* P.phi_I;
+    if nargout > 1
+        mQ = y_inv .* P.phi_Q;
+    end
+end
+
+% Source: Part2_Rayleigh_Fading/Matlab codes/Main_Blocks/integrator.m
+function r = integrator(m, P)
+% FIGURE BLOCK: integrator  integral from 0 to Tb of ( . ) dt
+% Numerical integration over one symbol interval (sum of samples * dt).
+    r = P.dt * sum(m, 1);
+end
+
+%% === Shared Mappers & Decision Devices (Used by Both Part 2 & Part 3) ===
+
+% Source: Part2_Rayleigh_Fading/Matlab codes/BPSK/bpsk_encoder.m
+function x = bpsk_encoder(b, Eb)
+% FIGURE BLOCK: "Polar NRZ Level Encoder"   (b_k -> x_k)
+%   b_k = 0 -> x_k = -sqrt(Eb),   b_k = 1 -> x_k = +sqrt(Eb)
+    x = sqrt(Eb) * (2*b - 1);
+end
+
+% Source: Part2_Rayleigh_Fading/Matlab codes/BPSK/bpsk_decision.m
+function bhat = bpsk_decision(rI)
+% FIGURE BLOCK: "Decision Device", Threshold = 0
+%   rI > 0 -> bhat = 1,   rI <= 0 -> bhat = 0
+    bhat = double(rI > 0);
+end
+
+% Source: Part2_Rayleigh_Fading/Matlab codes/QPSK/qpsk_mapper.m
+function x = qpsk_mapper(b, Eb)
+% QPSK symbol mapper (replaces the Polar NRZ Level Encoder of Fig. 1).
+% Constellation of the handout (b0 b1):
+%   00 -> -1-j    01 -> -1+j    11 -> +1+j    10 -> +1-j
+% b0 selects the I level, b1 selects the Q level.  Es = 2*Eb, so each axis
+% has amplitude sqrt(Eb).
+    a = sqrt(Eb);
+    B = reshape(b, 2, []);                       % row 1 = b0, row 2 = b1
+    x = a * ((2*B(1,:) - 1) + 1j*(2*B(2,:) - 1));
+end
+
+% Source: Part2_Rayleigh_Fading/Matlab codes/QPSK/qpsk_decision.m
+function bhat = qpsk_decision(rI, rQ)
+% FIGURE BLOCK: "Decision Device" (threshold 0 on each axis), QPSK
+%   b0 = (I > 0),  b1 = (Q > 0)   -> bits interleaved as b0 b1 b0 b1 ...
+    Bh = zeros(2, numel(rI));
+    Bh(1,:) = rI > 0;
+    Bh(2,:) = rQ > 0;
+    bhat = Bh(:).';
+end
+
+% Source: Part2_Rayleigh_Fading/Matlab codes/QAM16/qam16_mapper.m
+function x = qam16_mapper(b, Eb)
+% 16-QAM symbol mapper (replaces the Polar NRZ Level Encoder of Fig. 1).
+% Constellation of the handout (b0 b1 b2 b3):
+%   b0b1 -> I level, b2b3 -> Q level, both Gray coded:
+%   00 -> -3,  01 -> -1,  11 -> +1,  10 -> +3
+% Average Es = 10*a^2 = 4*Eb  ->  a = sqrt(Eb/2.5)
+    a = sqrt(Eb/2.5);
+    B = reshape(b, 4, []);                       % rows = b0 b1 b2 b3
+    I = (2*B(1,:) - 1) .* (3 - 2*B(2,:));
+    Q = (2*B(3,:) - 1) .* (3 - 2*B(4,:));
+    x = a * (I + 1j*Q);
+end
+
+% Source: Part2_Rayleigh_Fading/Matlab codes/QAM16/qam16_decision.m
+function bhat = qam16_decision(rI, rQ, Eb)
+% FIGURE BLOCK: "Decision Device", 16-QAM (thresholds 0, +-2a)
+% After normalising by a the levels are -3,-1,+1,+3, decision thresholds -2,0,+2.
+%   b0 = sign(I),  b1 = (|I| < 2)   (inner/outer level)
+%   b2 = sign(Q),  b3 = (|Q| < 2)
+    a  = sqrt(Eb/2.5);
+    I  = rI / a;   Q = rQ / a;
+    Bh = zeros(4, numel(rI));
+    Bh(1,:) = I > 0;
+    Bh(2,:) = abs(I) < 2;
+    Bh(3,:) = Q > 0;
+    Bh(4,:) = abs(Q) < 2;
+    bhat = Bh(:).';
+end
+
+%% === Part 3 OFDM Blocks (Main_Blocks/) ===
+
+% Source: Part3_OFDM_System/Matlab codes/Main_Blocks/rep_encoder.m
+function c = rep_encoder(b, N_coded, use_coding)
+% BLOCK 1 (Tx): Channel Coding (No Coding or Rate 1/5 Repetition Code)
+%
+% Inputs:
+%   b          : Input data bits matrix (N_data x N_sym), each column = 1 OFDM symbol
+%                - No coding      : N_data = N_coded (256 for BPSK, 1024 for 16-QAM)
+%                - Rate 1/5 coding: N_data = floor(N_coded / 5) (51 for BPSK, 204 for 16-QAM)
+%   N_coded    : Total coded bits per OFDM symbol (256 for BPSK, 1024 for 16-QAM)
+%   use_coding : Boolean (false = no coding, true = rate 1/5 repetition)
+%
+% Output:
+%   c          : Coded bits matrix (N_coded x N_sym)
+
+if ~use_coding
+    assert(size(b, 1) == N_coded, ...
+        'No-coding mode requires %d rows per OFDM symbol.', N_coded);
+    c = b;
+    return;
+end
+
+rep_factor = 5;
+N_data = floor(N_coded / rep_factor);       % 51 (BPSK) or 204 (16-QAM)
+N_pad  = N_coded - rep_factor * N_data;     % 1  (BPSK) or 4   (16-QAM)
+N_sym  = size(b, 2);
+
+assert(size(b, 1) == N_data, ...
+    'Rate 1/5 coding requires %d data bits per OFDM symbol (got %d).', N_data, size(b, 1));
+
+% Repeat each bit 5 times along columns, then append zero padding
+c_rep = repelem(b, rep_factor, 1);
+c     = [c_rep; zeros(N_pad, N_sym)];
+end
+
+% Source: Part3_OFDM_System/Matlab codes/Main_Blocks/rep_decoder.m
+function b_hat = rep_decoder(c_hat, N_coded, use_coding)
+% BLOCK 1 (Rx): Channel Decoding (No Coding or Rate 1/5 Hard Majority Voting)
+%
+% Inputs:
+%   c_hat      : Received hard-decision bits matrix (N_coded x N_sym)
+%   N_coded    : Total coded bits per OFDM symbol (256 for BPSK, 1024 for 16-QAM)
+%   use_coding : Boolean (false = no coding, true = rate 1/5 repetition)
+%
+% Output:
+%   b_hat      : Decoded data bits matrix (N_data x N_sym)
+
+assert(size(c_hat, 1) == N_coded, ...
+    'Expected %d rows per OFDM symbol (got %d).', N_coded, size(c_hat, 1));
+
+if ~use_coding
+    b_hat = c_hat;
+    return;
+end
+
+rep_factor = 5;
+N_data = floor(N_coded / rep_factor);       % 51 (BPSK) or 204 (16-QAM)
+N_sym  = size(c_hat, 2);
+
+% 1. Strip the padded zeros at the end of each OFDM symbol
+c_valid = c_hat(1 : rep_factor * N_data, :);
+
+% 2. Group every 5 repeated bits into columns and apply majority voting (>= 3)
+blocks = reshape(c_valid, rep_factor, []);  % 5 x (N_data * N_sym)
+votes  = sum(blocks, 1) >= 3;               % logical 1 x (N_data * N_sym)
+b_hat  = double(reshape(votes, N_data, N_sym));
+end
+
+% Source: Part3_OFDM_System/Matlab codes/Main_Blocks/block_interleaver.m
+function c_int = block_interleaver(c, n_rows, n_cols)
+% BLOCK 2 (Tx): Matrix Block Interleaver
+%   Writes bits row-by-row into an (n_rows x n_cols) matrix,
+%   then reads them out column-by-column.
+%
+% Inputs:
+%   c      : Coded bits matrix (N_coded x N_sym)
+%   n_rows : Number of interleaver rows    (e.g., 16 for BPSK, 32 for 16-QAM)
+%   n_cols : Number of interleaver columns (e.g., 16 for BPSK, 32 for 16-QAM)
+%
+% Output:
+%   c_int  : Interleaved bits matrix (same size as c)
+
+L = n_rows * n_cols;
+assert(mod(numel(c), L) == 0, ...
+    'Total bits (%d) must be a multiple of interleaver size (%d x %d = %d).', ...
+    numel(c), n_rows, n_cols, L);
+
+N_blocks = numel(c) / L;
+
+% MATLAB is column-major, so reshape to (n_cols x n_rows) then transpose
+% each 2D page -> equivalent to writing row-by-row into (n_rows x n_cols)
+tmp   = reshape(c, n_cols, n_rows, N_blocks);
+tmp   = permute(tmp, [2, 1, 3]);          % now (n_rows x n_cols x N_blocks)
+c_int = reshape(tmp, size(c));            % reads out column-by-column
+end
+
+% Source: Part3_OFDM_System/Matlab codes/Main_Blocks/block_deinterleaver.m
+function c_deint = block_deinterleaver(c_int, n_rows, n_cols)
+% BLOCK 2 (Rx): Matrix Block De-interleaver
+%   Exact inverse of block_interleaver:
+%   Writes bits column-by-column into (n_rows x n_cols), reads row-by-row.
+%
+% Inputs:
+%   c_int  : Interleaved bits matrix (N_coded x N_sym)
+%   n_rows : Number of interleaver rows
+%   n_cols : Number of interleaver columns
+%
+% Output:
+%   c_deint: De-interleaved bits matrix (same size as c_int)
+
+L = n_rows * n_cols;
+assert(mod(numel(c_int), L) == 0, ...
+    'Total bits (%d) must be a multiple of interleaver size (%d x %d = %d).', ...
+    numel(c_int), n_rows, n_cols, L);
+
+N_blocks = numel(c_int) / L;
+
+% Write column-by-column into (n_rows x n_cols), transpose, then read column-by-column (= row-by-row)
+tmp     = reshape(c_int, n_rows, n_cols, N_blocks);
+tmp     = permute(tmp, [2, 1, 3]);        % now (n_cols x n_rows x N_blocks)
+c_deint = reshape(tmp, size(c_int));
+end
+
+% Source: Part3_OFDM_System/Matlab codes/Main_Blocks/ofdm_mod.m
+function tx_cp = ofdm_mod(X, N_fft, L_cp)
+% BLOCK 3 (Tx): 256-point IFFT + Add Cyclic Extension (Cyclic Prefix)
+%
+% Inputs:
+%   X     : Frequency-domain modulated symbols (N_fft x N_sym)
+%   N_fft : IFFT size (256 in Part 3)
+%   L_cp  : Cyclic Prefix length in samples (e.g., 32 or 64)
+%
+% Output:
+%   tx_cp : Time-domain OFDM symbols with CP ((N_fft + L_cp) x N_sym)
+
+assert(size(X, 1) == N_fft, ...
+    'Input must have %d subcarriers per OFDM symbol (got %d).', N_fft, size(X, 1));
+
+% Unitary IFFT along columns (preserves signal & noise power)
+x_time = ifft(X, N_fft, 1) * sqrt(N_fft);
+
+% Add Cyclic Prefix (copy last L_cp samples to the beginning)
+if L_cp > 0
+    tx_cp = [x_time(end - L_cp + 1 : end, :); x_time];
+else
+    tx_cp = x_time;
+end
+end
+
+% Source: Part3_OFDM_System/Matlab codes/Main_Blocks/ofdm_demod.m
+function Y = ofdm_demod(rx_cp, N_fft, L_cp)
+% BLOCK 3 (Rx): Remove Cyclic Prefix + 256-point FFT
+%
+% Inputs:
+%   rx_cp : Received time-domain OFDM symbols with CP ((N_fft + L_cp) x N_sym)
+%   N_fft : FFT size (256 in Part 3)
+%   L_cp  : Cyclic Prefix length in samples
+%
+% Output:
+%   Y     : Received frequency-domain symbols (N_fft x N_sym)
+
+assert(size(rx_cp, 1) == N_fft + L_cp, ...
+    'Expected %d samples per OFDM symbol (got %d).', N_fft + L_cp, size(rx_cp, 1));
+
+% Remove Cyclic Prefix
+rx_no_cp = rx_cp(L_cp + 1 : end, :);
+
+% Unitary FFT along columns
+Y = fft(rx_no_cp, N_fft, 1) / sqrt(N_fft);
+end
+
+% Source: Part3_OFDM_System/Matlab codes/Main_Blocks/ofdm_channel.m
+function [rx_cp, H] = ofdm_channel(tx_cp, N_fft, L_cp, No, channel_type)
+% BLOCK 4 (Channel): Rayleigh Flat Fading or Frequency-Selective Fading + AWGN
+%
+% Inputs:
+%   tx_cp        : Transmitted time-domain OFDM symbols with CP ((N_fft+L_cp) x N_sym)
+%   N_fft        : FFT size (256)
+%   L_cp         : Cyclic Prefix length
+%   No           : Noise PSD (complex AWGN variance = No/2 per I/Q component)
+%   channel_type : 'flat' or 'freq_selective'
+%
+% Outputs:
+%   rx_cp        : Received time-domain OFDM symbols with CP ((N_fft+L_cp) x N_sym)
+%   H            : Complex frequency-domain channel gain (for equalization at Rx)
+%                  - 'flat'          : (1 x N_sym)     same h for all 256 subcarriers
+%                  - 'freq_selective': (N_fft x N_sym) independent H_k per subcarrier
+
+N_sym = size(tx_cp, 2);
+
+switch lower(channel_type)
+    case 'flat'
+        % Rayleigh flat fading: hr, hi ~ N(0, 1/2), constant over one OFDM symbol
+        H = sqrt(1/2) * (randn(1, N_sym) + 1j*randn(1, N_sym));
+        r_cp = tx_cp .* H;
+
+    case 'freq_selective'
+        % Independent Rayleigh fading per sub-channel, modeled in frequency domain
+        H = sqrt(1/2) * (randn(N_fft, N_sym) + 1j*randn(N_fft, N_sym));
+
+        % Apply H_k in frequency domain, convert back to time domain + CP
+        x_no_cp = tx_cp(L_cp + 1 : end, :);
+        X_freq  = fft(x_no_cp, N_fft, 1) / sqrt(N_fft);
+        r_time  = ifft(H .* X_freq, N_fft, 1) * sqrt(N_fft);
+        if L_cp > 0
+            r_cp = [r_time(end - L_cp + 1 : end, :); r_time];
+        else
+            r_cp = r_time;
+        end
+
+    otherwise
+        error('Unknown channel_type "%s". Use ''flat'' or ''freq_selective''.', channel_type);
+end
+
+% Add Complex AWGN: nc, ns ~ N(0, No/2)
+noise = sqrt(No/2) * (randn(size(r_cp)) + 1j*randn(size(r_cp)));
+rx_cp = r_cp + noise;
+end
+
+% Source: Part3_OFDM_System/Matlab codes/Main_Blocks/ofdm_equalizer.m
+function X_eq = ofdm_equalizer(Y, H)
+% BLOCK 4 (Rx): Frequency-Domain Channel Inversion (Zero-Forcing Equalizer)
+%   Assumes perfect Channel State Information (CSI) at the receiver.
+%
+% Inputs:
+%   Y    : Received frequency-domain symbols after FFT (N_fft x N_sym)
+%   H    : Complex channel gain (1 x N_sym for flat, or N_fft x N_sym for freq_selective)
+%
+% Output:
+%   X_eq : Equalized frequency-domain symbols (N_fft x N_sym)
+
+X_eq = Y ./ H;
+end
 
